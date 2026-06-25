@@ -1,0 +1,295 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>HNI Affiliate Dashboard</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@2.44.0/tabler-icons.min.css">
+<style>
+*{box-sizing:border-box;margin:0;padding:0;}
+body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;background:#f5f5f0;color:#1a1a18;padding:1.5rem;}
+h1{font-size:20px;font-weight:500;margin-bottom:4px;}
+.subtitle{font-size:13px;color:#888;margin-bottom:1.5rem;}
+.tabs{display:flex;gap:4px;margin-bottom:1.5rem;border-bottom:1px solid #e0e0d8;padding-bottom:0;}
+.tab{padding:8px 16px;font-size:13px;font-weight:500;cursor:pointer;color:#888;border-bottom:2px solid transparent;margin-bottom:-1px;background:none;border-top:none;border-left:none;border-right:none;}
+.tab.active{color:#1a1a18;border-bottom-color:#3266ad;}
+.section{display:none;}.section.active{display:block;}
+.metric-row{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin-bottom:1.5rem;}
+.metric{background:#fff;border-radius:8px;padding:12px 14px;border:0.5px solid #e0e0d8;}
+.metric-label{font-size:12px;color:#888;margin-bottom:4px;}
+.metric-value{font-size:20px;font-weight:500;}
+.metric-sub{font-size:11px;color:#aaa;margin-top:2px;}
+.chart-wrap{position:relative;width:100%;}
+.chart-title{font-size:13px;font-weight:500;color:#666;margin-bottom:8px;}
+.legend{display:flex;flex-wrap:wrap;gap:12px;margin-bottom:8px;font-size:12px;color:#666;}
+.legend span{display:flex;align-items:center;gap:4px;}
+.legend-dot{width:10px;height:10px;border-radius:2px;}
+.section-head{font-size:14px;font-weight:500;margin:1.5rem 0 0.75rem;}
+.year-toggle{display:flex;gap:4px;margin-bottom:1rem;}
+.ytab{padding:5px 12px;font-size:12px;border-radius:8px;border:0.5px solid #ccc;cursor:pointer;background:transparent;color:#666;}
+.ytab.active{background:#3266ad;color:#fff;border-color:#3266ad;}
+table{width:100%;border-collapse:collapse;font-size:12px;}
+th{text-align:left;padding:7px 8px;font-size:11px;font-weight:500;color:#888;border-bottom:0.5px solid #e0e0d8;}
+td{padding:6px 8px;border-bottom:0.5px solid #f0f0e8;}
+.pos{color:#3b6d11;}.neg{color:#a32d2d;}
+.container{max-width:900px;margin:0 auto;background:#fff;border-radius:12px;padding:1.5rem;border:0.5px solid #e0e0d8;}
+</style>
+</head>
+<body>
+<div class="container">
+  <h1>HNI Affiliate Dashboard</h1>
+  <p class="subtitle">Data transaksi affiliator — Jan 2025 s/d Jun 2026 &nbsp;·&nbsp; 27.162 transaksi &nbsp;·&nbsp; 3.262 affiliator</p>
+
+  <div class="tabs">
+    <button class="tab active" onclick="showSection('affiliator',this)">Affiliator</button>
+    <button class="tab" onclick="showSection('transaksi',this)">Transaksi</button>
+    <button class="tab" onclick="showSection('mitra',this)">Mitra vs Non Mitra</button>
+  </div>
+
+  <!-- SECTION 1: AFFILIATOR -->
+  <div class="section active" id="sec-affiliator">
+    <div class="metric-row">
+      <div class="metric"><div class="metric-label">Total affiliator (all time)</div><div class="metric-value">3.262</div><div class="metric-sub">Jan 2025 – Jun 2026</div></div>
+      <div class="metric"><div class="metric-label">Affiliator aktif 2025</div><div class="metric-value">2.460</div><div class="metric-sub">Unik aktif sepanjang 2025</div></div>
+      <div class="metric"><div class="metric-label">Affiliator aktif 2026</div><div class="metric-value">1.752</div><div class="metric-sub">Jan – Jun 2026</div></div>
+      <div class="metric"><div class="metric-label">Affiliator baru 2025</div><div class="metric-value">2.360</div><div class="metric-sub">First-time affiliator</div></div>
+      <div class="metric"><div class="metric-label">Affiliator baru 2026</div><div class="metric-value">582</div><div class="metric-sub">Jan – Jun 2026</div></div>
+    </div>
+    <div class="year-toggle">
+      <button class="ytab active" onclick="setAffYear('2025',this)">2025</button>
+      <button class="ytab" onclick="setAffYear('2026',this)">2026</button>
+    </div>
+    <div class="chart-title">Jumlah affiliator aktif & baru per bulan</div>
+    <div class="legend">
+      <span><span class="legend-dot" style="background:#3266ad;"></span>Affiliator aktif</span>
+      <span><span class="legend-dot" style="background:#73c2a0;"></span>Affiliator baru</span>
+    </div>
+    <div class="chart-wrap" style="height:220px;margin-bottom:1.5rem;"><canvas id="affChart" role="img" aria-label="Jumlah affiliator aktif dan baru per bulan">Data affiliator bulanan.</canvas></div>
+    <div class="chart-title">Pertumbuhan affiliator (%) per bulan</div>
+    <div class="chart-wrap" style="height:180px;margin-bottom:1.5rem;"><canvas id="growthChart" role="img" aria-label="Pertumbuhan affiliator per bulan">Data pertumbuhan affiliator.</canvas></div>
+    <div class="section-head">Tabel detail affiliator</div>
+    <div id="affTable"></div>
+  </div>
+
+  <!-- SECTION 2: TRANSAKSI -->
+  <div class="section" id="sec-transaksi">
+    <div class="metric-row">
+      <div class="metric"><div class="metric-label">Total transaksi 2025</div><div class="metric-value">19.463</div><div class="metric-sub">Mitra + Non Mitra</div></div>
+      <div class="metric"><div class="metric-label">Nilai transaksi 2025</div><div class="metric-value">Rp 4,99 M</div><div class="metric-sub">Total Bayar</div></div>
+      <div class="metric"><div class="metric-label">Total fee 2025</div><div class="metric-value">Rp 160,6 Jt</div><div class="metric-sub">Fee affiliator</div></div>
+      <div class="metric"><div class="metric-label">Total transaksi 2026</div><div class="metric-value">7.699</div><div class="metric-sub">Jan – Jun 2026</div></div>
+      <div class="metric"><div class="metric-label">Nilai transaksi 2026</div><div class="metric-value">Rp 2,12 M</div><div class="metric-sub">Total Bayar</div></div>
+      <div class="metric"><div class="metric-label">Total fee 2026</div><div class="metric-value">Rp 70,3 Jt</div><div class="metric-sub">Fee affiliator</div></div>
+    </div>
+    <div class="year-toggle">
+      <button class="ytab active" onclick="setTrxYear('2025',this)">2025</button>
+      <button class="ytab" onclick="setTrxYear('2026',this)">2026</button>
+    </div>
+    <div class="chart-title">Jumlah transaksi per bulan</div>
+    <div class="legend">
+      <span><span class="legend-dot" style="background:#3266ad;"></span>Mitra</span>
+      <span><span class="legend-dot" style="background:#e8974a;"></span>Non Mitra</span>
+    </div>
+    <div class="chart-wrap" style="height:220px;margin-bottom:1.5rem;"><canvas id="trxCountChart" role="img" aria-label="Jumlah transaksi per bulan">Data transaksi bulanan.</canvas></div>
+    <div class="chart-title">Nilai transaksi per bulan (Juta Rp)</div>
+    <div class="chart-wrap" style="height:220px;margin-bottom:1.5rem;"><canvas id="trxValueChart" role="img" aria-label="Nilai transaksi per bulan">Nilai transaksi bulanan.</canvas></div>
+  </div>
+
+  <!-- SECTION 3: MITRA VS NON MITRA -->
+  <div class="section" id="sec-mitra">
+    <div class="year-toggle">
+      <button class="ytab active" onclick="setMitraYear('all',this)">Keseluruhan</button>
+      <button class="ytab" onclick="setMitraYear('2025',this)">2025</button>
+      <button class="ytab" onclick="setMitraYear('2026',this)">2026</button>
+    </div>
+    <div class="metric-row" id="mitraMetrics"></div>
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:1rem;margin-bottom:1.5rem;">
+      <div>
+        <div class="chart-title">Proporsi jumlah transaksi</div>
+        <div class="chart-wrap" style="height:220px;"><canvas id="pieCount" role="img" aria-label="Proporsi jumlah transaksi">Pie chart.</canvas></div>
+      </div>
+      <div>
+        <div class="chart-title">Proporsi nilai transaksi</div>
+        <div class="chart-wrap" style="height:220px;"><canvas id="pieValue" role="img" aria-label="Proporsi nilai transaksi">Pie chart.</canvas></div>
+      </div>
+    </div>
+    <div class="legend" style="justify-content:center;margin-bottom:1rem;">
+      <span><span class="legend-dot" style="background:#3266ad;"></span>Mitra</span>
+      <span><span class="legend-dot" style="background:#e8974a;"></span>Non Mitra</span>
+    </div>
+    <div class="section-head">Detail per bulan</div>
+    <div id="mitraTable"></div>
+  </div>
+</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.js"></script>
+<script>
+const AFF=[
+  {ym:'2025-01',ua:820,na:820,gp:null},{ym:'2025-02',ua:756,na:327,gp:-7.8},{ym:'2025-03',ua:683,na:225,gp:-9.7},
+  {ym:'2025-04',ua:592,na:157,gp:-13.3},{ym:'2025-05',ua:643,na:164,gp:8.6},{ym:'2025-06',ua:567,na:134,gp:-11.8},
+  {ym:'2025-07',ua:687,na:182,gp:21.2},{ym:'2025-08',ua:646,na:139,gp:-6.0},{ym:'2025-09',ua:633,na:117,gp:-2.0},
+  {ym:'2025-10',ua:658,na:148,gp:3.9},{ym:'2025-11',ua:662,na:141,gp:0.6},{ym:'2025-12',ua:650,na:126,gp:-1.8},
+  {ym:'2026-01',ua:662,na:128,gp:1.8},{ym:'2026-02',ua:650,na:124,gp:-1.8},{ym:'2026-03',ua:568,na:67,gp:-12.6},
+  {ym:'2026-04',ua:635,na:116,gp:11.8},{ym:'2026-05',ua:579,na:98,gp:-8.8},{ym:'2026-06',ua:440,na:49,gp:-24.0}
+];
+const TRX=[
+  {ym:'2025-01',j:'Mitra',c:2104,n:518816000,f:15567030},{ym:'2025-01',j:'Non Mitra',c:35,n:4978000,f:859700},
+  {ym:'2025-02',j:'Mitra',c:1830,n:427894000,f:12853920},{ym:'2025-02',j:'Non Mitra',c:46,n:7261000,f:1330000},
+  {ym:'2025-03',j:'Mitra',c:1636,n:369996000,f:11099880},{ym:'2025-03',j:'Non Mitra',c:28,n:3271000,f:640000},
+  {ym:'2025-04',j:'Mitra',c:1294,n:304104000,f:9123120},{ym:'2025-04',j:'Non Mitra',c:23,n:2968000,f:542000},
+  {ym:'2025-05',j:'Mitra',c:1531,n:390177000,f:11705310},{ym:'2025-05',j:'Non Mitra',c:29,n:4193000,f:666000},
+  {ym:'2025-06',j:'Mitra',c:1451,n:424428000,f:12731340},{ym:'2025-06',j:'Non Mitra',c:16,n:2394000,f:386000},
+  {ym:'2025-07',j:'Mitra',c:1645,n:419860000,f:12595800},{ym:'2025-07',j:'Non Mitra',c:25,n:3881000,f:628000},
+  {ym:'2025-08',j:'Mitra',c:1504,n:400539000,f:12016170},{ym:'2025-08',j:'Non Mitra',c:31,n:4391000,f:826000},
+  {ym:'2025-09',j:'Mitra',c:1513,n:410317000,f:12309510},{ym:'2025-09',j:'Non Mitra',c:24,n:3901000,f:702000},
+  {ym:'2025-10',j:'Mitra',c:1562,n:422003000,f:12666090},{ym:'2025-10',j:'Non Mitra',c:79,n:14154000,f:2598000},
+  {ym:'2025-11',j:'Mitra',c:1502,n:405083000,f:12153480},{ym:'2025-11',j:'Non Mitra',c:59,n:9142000,f:1801000},
+  {ym:'2025-12',j:'Mitra',c:1434,n:421192000,f:12635760},{ym:'2025-12',j:'Non Mitra',c:62,n:10795000,f:2127000},
+  {ym:'2026-01',j:'Mitra',c:1495,n:411632000,f:12353160},{ym:'2026-01',j:'Non Mitra',c:52,n:7505000,f:1423000},
+  {ym:'2026-02',j:'Mitra',c:1392,n:389118000,f:11673540},{ym:'2026-02',j:'Non Mitra',c:44,n:7153000,f:1381000},
+  {ym:'2026-03',j:'Mitra',c:1248,n:362211000,f:10866330},{ym:'2026-03',j:'Non Mitra',c:33,n:5673000,f:1075000},
+  {ym:'2026-04',j:'Mitra',c:1284,n:360333000,f:10809990},{ym:'2026-04',j:'Non Mitra',c:44,n:6795000,f:1299000},
+  {ym:'2026-05',j:'Mitra',c:1206,n:322765000,f:9682950},{ym:'2026-05',j:'Non Mitra',c:49,n:8739000,f:1704000},
+  {ym:'2026-06',j:'Mitra',c:815,n:228357000,f:6850710},{ym:'2026-06',j:'Non Mitra',c:37,n:5649000,f:1138000}
+];
+const MN=['Jan','Feb','Mar','Apr','Mei','Jun','Jul','Agu','Sep','Okt','Nov','Des'];
+function fmtM(n){return (n/1000000).toFixed(1);}
+
+let affChart,growthChart,trxCountChart,trxValueChart,pieCountChart,pieValueChart;
+
+function showSection(id,el){
+  document.querySelectorAll('.section').forEach(s=>s.classList.remove('active'));
+  document.querySelectorAll('.tab').forEach(t=>t.classList.remove('active'));
+  document.getElementById('sec-'+id).classList.add('active');
+  el.classList.add('active');
+}
+
+function getAffData(yr){return AFF.filter(d=>d.ym.startsWith(yr));}
+
+function buildAffTable(yr){
+  const data=getAffData(yr);
+  let html='<table><thead><tr><th>Bulan</th><th style="text-align:right">Aktif</th><th style="text-align:right">Baru</th><th style="text-align:right">Pertumbuhan</th></tr></thead><tbody>';
+  data.forEach(d=>{
+    const mon=MN[parseInt(d.ym.split('-')[1])-1];
+    const gstr=d.gp===null?'—':`<span class="${d.gp>=0?'pos':'neg'}">${d.gp>=0?'+':''}${d.gp}%</span>`;
+    html+=`<tr><td>${mon} ${d.ym.split('-')[0]}</td><td style="text-align:right">${d.ua.toLocaleString()}</td><td style="text-align:right">${d.na.toLocaleString()}</td><td style="text-align:right">${gstr}</td></tr>`;
+  });
+  html+='</tbody></table>';
+  document.getElementById('affTable').innerHTML=html;
+}
+
+function buildAffCharts(yr){
+  const data=getAffData(yr);
+  const labels=data.map(d=>MN[parseInt(d.ym.split('-')[1])-1]);
+  if(affChart)affChart.destroy();
+  if(growthChart)growthChart.destroy();
+  affChart=new Chart(document.getElementById('affChart'),{
+    type:'bar',data:{labels,datasets:[
+      {label:'Affiliator aktif',data:data.map(d=>d.ua),backgroundColor:'#3266ad'},
+      {label:'Affiliator baru',data:data.map(d=>d.na),backgroundColor:'#73c2a0'}
+    ]},
+    options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false}},scales:{x:{ticks:{autoSkip:false,maxRotation:45}},y:{beginAtZero:true}}}
+  });
+  const gpData=data.map(d=>d.gp);
+  growthChart=new Chart(document.getElementById('growthChart'),{
+    type:'bar',data:{labels:labels.slice(1),datasets:[{
+      label:'Pertumbuhan %',data:gpData.slice(1),
+      backgroundColor:gpData.slice(1).map(v=>v>=0?'#3b6d11':'#a32d2d')
+    }]},
+    options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false}},scales:{x:{ticks:{autoSkip:false,maxRotation:45}},y:{ticks:{callback:v=>v+'%'}}}}
+  });
+}
+
+function setAffYear(yr,el){
+  el.closest('.year-toggle').querySelectorAll('.ytab').forEach(b=>b.classList.remove('active'));
+  el.classList.add('active');
+  buildAffCharts(yr);buildAffTable(yr);
+}
+
+function buildTrxCharts(yr){
+  const months=yr==='2025'?['2025-01','2025-02','2025-03','2025-04','2025-05','2025-06','2025-07','2025-08','2025-09','2025-10','2025-11','2025-12']:['2026-01','2026-02','2026-03','2026-04','2026-05','2026-06'];
+  const labels=months.map(m=>MN[parseInt(m.split('-')[1])-1]);
+  const mitra=months.map(m=>{const r=TRX.find(t=>t.ym===m&&t.j==='Mitra');return r?r.c:0;});
+  const non=months.map(m=>{const r=TRX.find(t=>t.ym===m&&t.j==='Non Mitra');return r?r.c:0;});
+  const mitraV=months.map(m=>{const r=TRX.find(t=>t.ym===m&&t.j==='Mitra');return r?parseFloat(fmtM(r.n)):0;});
+  const nonV=months.map(m=>{const r=TRX.find(t=>t.ym===m&&t.j==='Non Mitra');return r?parseFloat(fmtM(r.n)):0;});
+  if(trxCountChart)trxCountChart.destroy();
+  if(trxValueChart)trxValueChart.destroy();
+  trxCountChart=new Chart(document.getElementById('trxCountChart'),{
+    type:'bar',data:{labels,datasets:[
+      {label:'Mitra',data:mitra,backgroundColor:'#3266ad'},
+      {label:'Non Mitra',data:non,backgroundColor:'#e8974a'}
+    ]},
+    options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false}},scales:{x:{stacked:true,ticks:{autoSkip:false,maxRotation:45}},y:{stacked:true,beginAtZero:true}}}
+  });
+  trxValueChart=new Chart(document.getElementById('trxValueChart'),{
+    type:'bar',data:{labels,datasets:[
+      {label:'Mitra',data:mitraV,backgroundColor:'#3266ad'},
+      {label:'Non Mitra',data:nonV,backgroundColor:'#e8974a'}
+    ]},
+    options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false}},scales:{x:{stacked:true,ticks:{autoSkip:false,maxRotation:45}},y:{stacked:true,beginAtZero:true,ticks:{callback:v=>'Rp '+v+' Jt'}}}}
+  });
+}
+
+function setTrxYear(yr,el){
+  el.closest('.year-toggle').querySelectorAll('.ytab').forEach(b=>b.classList.remove('active'));
+  el.classList.add('active');
+  buildTrxCharts(yr);
+}
+
+function getMitraSummary(yr){
+  const data=yr==='all'?TRX:TRX.filter(d=>d.ym.startsWith(yr));
+  const m=data.filter(d=>d.j==='Mitra');const n=data.filter(d=>d.j==='Non Mitra');
+  return {mc:m.reduce((s,d)=>s+d.c,0),nc:n.reduce((s,d)=>s+d.c,0),mv:m.reduce((s,d)=>s+d.n,0),nv:n.reduce((s,d)=>s+d.n,0),mf:m.reduce((s,d)=>s+d.f,0),nf:n.reduce((s,d)=>s+d.f,0)};
+}
+
+function buildMitraMetrics(yr){
+  const {mc,nc,mv,nv,mf,nf}=getMitraSummary(yr);
+  const tot=mc+nc;const totv=mv+nv;
+  document.getElementById('mitraMetrics').innerHTML=`
+    <div class="metric"><div class="metric-label">Transaksi Mitra</div><div class="metric-value">${mc.toLocaleString()}</div><div class="metric-sub">${Math.round(mc/tot*100)}% dari total</div></div>
+    <div class="metric"><div class="metric-label">Nilai Mitra</div><div class="metric-value">Rp ${(mv/1000000000).toFixed(2)} M</div><div class="metric-sub">${Math.round(mv/totv*100)}% dari total</div></div>
+    <div class="metric"><div class="metric-label">Fee Mitra</div><div class="metric-value">Rp ${(mf/1000000).toFixed(1)} Jt</div></div>
+    <div class="metric"><div class="metric-label">Transaksi Non Mitra</div><div class="metric-value">${nc.toLocaleString()}</div><div class="metric-sub">${Math.round(nc/tot*100)}% dari total</div></div>
+    <div class="metric"><div class="metric-label">Nilai Non Mitra</div><div class="metric-value">Rp ${(nv/1000000000).toFixed(2)} M</div><div class="metric-sub">${Math.round(nv/totv*100)}% dari total</div></div>
+    <div class="metric"><div class="metric-label">Fee Non Mitra</div><div class="metric-value">Rp ${(nf/1000000).toFixed(1)} Jt</div></div>`;
+}
+
+function buildPieCharts(yr){
+  const {mc,nc,mv,nv}=getMitraSummary(yr);
+  if(pieCountChart)pieCountChart.destroy();
+  if(pieValueChart)pieValueChart.destroy();
+  pieCountChart=new Chart(document.getElementById('pieCount'),{
+    type:'doughnut',data:{labels:['Mitra','Non Mitra'],datasets:[{data:[mc,nc],backgroundColor:['#3266ad','#e8974a'],borderWidth:2}]},
+    options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false},tooltip:{callbacks:{label:ctx=>`${ctx.label}: ${ctx.raw.toLocaleString()} (${Math.round(ctx.raw/(mc+nc)*100)}%)`}}}}
+  });
+  pieValueChart=new Chart(document.getElementById('pieValue'),{
+    type:'doughnut',data:{labels:['Mitra','Non Mitra'],datasets:[{data:[mv,nv],backgroundColor:['#3266ad','#e8974a'],borderWidth:2}]},
+    options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false},tooltip:{callbacks:{label:ctx=>`${ctx.label}: Rp ${(ctx.raw/1000000000).toFixed(2)} M (${Math.round(ctx.raw/(mv+nv)*100)}%)`}}}}
+  });
+}
+
+function buildMitraTable(yr){
+  const months=yr==='all'?[...new Set(TRX.map(d=>d.ym))].sort():TRX.filter(d=>d.ym.startsWith(yr)).map(d=>d.ym).filter((v,i,a)=>a.indexOf(v)===i).sort();
+  let html='<table><thead><tr><th>Bulan</th><th style="text-align:right">Trx Mitra</th><th style="text-align:right">Nilai Mitra</th><th style="text-align:right">Fee Mitra</th><th style="text-align:right">Trx Non Mitra</th><th style="text-align:right">Nilai Non Mitra</th><th style="text-align:right">Fee Non Mitra</th></tr></thead><tbody>';
+  months.forEach(m=>{
+    const mt=TRX.find(t=>t.ym===m&&t.j==='Mitra')||{c:0,n:0,f:0};
+    const nt=TRX.find(t=>t.ym===m&&t.j==='Non Mitra')||{c:0,n:0,f:0};
+    html+=`<tr><td>${MN[parseInt(m.split('-')[1])-1]} ${m.split('-')[0]}</td><td style="text-align:right">${mt.c.toLocaleString()}</td><td style="text-align:right">${fmtM(mt.n)} Jt</td><td style="text-align:right">${fmtM(mt.f)} Jt</td><td style="text-align:right">${nt.c.toLocaleString()}</td><td style="text-align:right">${fmtM(nt.n)} Jt</td><td style="text-align:right">${fmtM(nt.f)} Jt</td></tr>`;
+  });
+  html+='</tbody></table>';
+  document.getElementById('mitraTable').innerHTML=html;
+}
+
+function setMitraYear(yr,el){
+  el.closest('.year-toggle').querySelectorAll('.ytab').forEach(b=>b.classList.remove('active'));
+  el.classList.add('active');
+  buildMitraMetrics(yr);buildPieCharts(yr);buildMitraTable(yr);
+}
+
+buildAffCharts('2025');buildAffTable('2025');
+buildTrxCharts('2025');
+buildMitraMetrics('all');buildPieCharts('all');buildMitraTable('all');
+</script>
+</body>
+</html>
